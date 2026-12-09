@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>WOW Studio</title>
+<!-- Every address below is read from the site root, so the Studio shows and publishes the real pages. -->
+<base href="/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#1A1D21;color:#F4F5F7;font-family:"Archivo",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.gate{min-height:100%;display:flex;align-items:center;justify-content:center;padding:32px 20px}
+.card{width:100%;max-width:400px}
+.brand{display:flex;align-items:baseline;gap:10px;margin-bottom:36px}
+.brand b{font-weight:900;font-stretch:125%;font-size:30px;letter-spacing:-.02em}
+.brand i{width:9px;height:9px;border-radius:50%;background:#FFC20D;display:inline-block;margin-left:-6px}
+.brand span{font-family:"Geist Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#9AA0A8}
+h1{margin:0 0 8px;font-weight:600;font-size:34px;line-height:1.02;letter-spacing:-.04em}
+.sub{margin:0 0 28px;font-size:16px;line-height:1.5;color:#9AA0A8}
+label{display:block;margin:0 0 16px;font-size:14px;font-weight:600;color:#D5D8DD}
+input{display:block;width:100%;margin-top:8px;height:52px;padding:0 16px;border-radius:14px;border:1px solid rgba(244,245,247,.18);background:rgba(244,245,247,.05);color:#F4F5F7;font:500 16px/1 "Archivo",system-ui,sans-serif}
+input:focus{outline:2px solid #FFC20D;outline-offset:2px}
+button.go{width:100%;height:54px;margin-top:8px;border:0;border-radius:999px;background:#FFC20D;color:#16171A;font:700 16px/1 "Archivo",system-ui,sans-serif;cursor:pointer}
+button.go:disabled{opacity:.6;cursor:default}
+button.go:focus-visible{outline:2px solid #F4F5F7;outline-offset:3px}
+.msg{min-height:22px;margin:16px 0 0;font-size:14.5px;line-height:1.45;color:#FFC20D}
+.note{margin:28px 0 0;font-size:13px;line-height:1.5;color:#7D838B}
+[hidden]{display:none!important}
+/* shown inside the Studio once it has opened */
+#wst-live{display:flex;align-items:center;gap:10px}
+#wst-live button{border:1px solid rgba(244,245,247,.18);background:none;color:#F4F5F7;font:600 13px/1 "Archivo",system-ui,sans-serif;padding:11px 16px;border-radius:999px;cursor:pointer;white-space:nowrap}
+#wst-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483600;max-width:min(92vw,520px);padding:14px 20px;border-radius:16px;background:#F4F5F7;color:#16171A;font:600 14.5px/1.4 "Archivo",system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+</style>
+</head>
+<body>
+<div id="pg-uni" hidden></div>
+<main class="gate" id="gate">
+  <div class="card">
+    <div class="brand"><b>WOW</b><i></i><span>Studio</span></div>
+    <h1>Log in to edit the website</h1>
+    <p class="sub">Changes you publish here go live on thewowsociety.com.</p>
+    <form id="login" autocomplete="on" novalidate>
+      <label>Username or email<input id="u" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Password<input id="p" name="password" type="password" autocomplete="current-password" required></label>
+      <button class="go" type="submit">Log in</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </form>
+    <p class="note">Only the site owner can log in. Visitors to the website never see this page or any editing tools.</p>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var API = '/.netlify/functions/studio', KEY = 'wow-studio-session';
+  var gate = document.getElementById('gate'), form = document.getElementById('login'), msg = document.getElementById('msg'), btn = form.querySelector('button');
+  var token = '';
+  try { var saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (saved && saved.exp > Date.now()) token = saved.token; } catch (e) {}
+
+  function call(body, auth) {
+    return fetch(API, { method: 'POST', cache: 'no-store', headers: Object.assign({ 'Content-Type': 'application/json' }, auth ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(body) })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (r.ok) return j;
+          var e = new Error(j.message || (r.status === 404 ? 'The Studio service is not part of this deploy yet. Redeploy the site from GitHub.' : 'The Studio could not be reached. Try again.'));
+          e.code = j.error || String(r.status); throw e;
+        });
+      }, function () { throw new Error('No connection. Check the internet and try again.'); });
+  }
+  function logout(text) {
+    try { sessionStorage.removeItem(KEY); } catch (e) {}
+    token = '';
+    if (window.wowStudio) { location.reload(); return; }
+    gate.hidden = false; msg.textContent = text || '';
+  }
+
+  /* ---------- photos: shrink very large ones, then send each to the site's repository ---------- */
+  var MAX_SEND = 4 * 1024 * 1024, newFiles = [];
+  function shrink(file) {
+    var type = file.type || '';
+    if (file.size <= 1.5 * 1024 * 1024 || !/^image\/(jpeg|png|webp)$/.test(type) || !window.createImageBitmap) return Promise.resolve(file);
+    return createImageBitmap(file).then(function (bmp) {
+      var k = Math.min(1, 2200 / Math.max(bmp.width, bmp.height));
+      var c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      return new Promise(function (res) { c.toBlob(function (b) { res(b && b.size < file.size ? b : file); }, type, 0.86); });
+    }).catch(function () { return file; });
+  }
+  function base64(blob) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { res(String(fr.result).split(',')[1] || ''); };
+      fr.onerror = function () { rej(new Error('A photo could not be read. Add it again.')); };
+      fr.readAsDataURL(blob);
+    });
+  }
+  function sendFile(path, file) {
+    return shrink(file).then(function (b) {
+      if (b.size > MAX_SEND) throw new Error('“' + (file.name || path) + '” is too large to upload here (4 MB at most). Use a smaller file.');
+      return base64(b);
+    }).then(function (data) { return call({ action: 'blob', path: path, data: data }, true); })
+      .then(function (r) { newFiles.push({ path: r.path, sha: r.sha }); });
+  }
+
+  var toastEl = null, toastT = 0;
+  function toast(text) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.id = 'wst-toast'; toastEl.setAttribute('role', 'status'); }
+    (document.getElementById('wow-studio') || document.body).appendChild(toastEl);
+    toastEl.textContent = text; toastEl.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; }, 9000);
+  }
+
+  window.wowStudioHost = {
+    uploadAll: function (files) {
+      newFiles = [];
+      return Object.keys(files).reduce(function (p, path) { return p.then(function () { return sendFile(path, files[path]); }); }, Promise.resolve()).then(function () { return {}; });
+    },
+    publishHtml: function (html, full) {
+      return call({ action: 'publish', html: html, files: newFiles }, true).then(function () {
+        newFiles = [];
+        try { document.getElementById('wow-content').textContent = JSON.stringify(full).replace(/</g, '\\u003c'); } catch (e) {}
+        toast('Published. The live website updates in about a minute.');
+      }).catch(function (e) {
+        if (e && e.code === 'session') { toast('Your session ended. Log in again, then publish.'); setTimeout(function () { logout(); }, 2500); }
+        throw e;
+      });
+    }
+  };
+
+  /* ---------- open the Studio: read the live page's content, then load the editor shell ---------- */
+  function openStudio() {
+    msg.textContent = 'Opening the Studio…';
+    return fetch('index.html', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('The website could not be loaded. Reload and try again.'); return r.text(); })
+      .then(function (html) {
+        var m = /<script type="application\/json" id="wow-content">([\s\S]*?)<\/script>/.exec(html);
+        if (!m) throw new Error('The website content could not be read. Reload and try again.');
+        JSON.parse(m[1]);
+        var el = document.createElement('script'); el.type = 'application/json'; el.id = 'wow-content'; el.textContent = m[1]; document.body.appendChild(el);
+        return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = 'studio.js'; s.onload = res; s.onerror = function () { rej(new Error('The Studio could not be loaded. Reload and try again.')); }; document.head.appendChild(s); });
+      })
+      .then(function () {
+        gate.hidden = true; msg.textContent = '';
+        var top = document.querySelector('#wow-studio .wst-top');
+        if (top) {
+          var box = document.createElement('div'); box.id = 'wst-live';
+          box.innerHTML = '<button type="button">Log out</button>';
+          box.querySelector('button').addEventListener('click', function () { logout(); });
+          top.insertBefore(box, top.querySelector('.wst-site'));
+        }
+      });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var u = document.getElementById('u').value, p = document.getElementById('p').value;
+    if (!u || !p) { msg.textContent = 'Enter your username and password.'; return; }
+    btn.disabled = true; msg.textContent = 'Checking…';
+    call({ action: 'login', user: u, pass: p }).then(function (r) {
+      token = r.token; try { sessionStorage.setItem(KEY, JSON.stringify(r)); } catch (x) {}
+      return openStudio();
+    }).catch(function (err) { msg.textContent = err.message; btn.disabled = false; });
+  });
+
+  if (token) {
+    gate.hidden = true;
+    call({ action: 'check' }, true).then(openStudio).catch(function (err) { logout(err && err.code === 'session' ? '' : (err && err.message) || ''); });
+  }
+})();
+</script>
+</body>
+</html>
