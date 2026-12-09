@@ -2,6 +2,10 @@
 [build]
   publish = "."
 
+# The live Studio's server side (login and publishing) lives here.
+[functions]
+  directory = "netlify/functions"
+
 # thewowsociety.com/uni opens WOW UNI inside the main site, with the content edited in Studio.
 [[redirects]]
   from = "/uni"
@@ -12,3 +16,10 @@
   from = "/uni/"
   to = "/#uni"
   status = 302
+
+# The Studio is private: keep it out of search engines and never cache it.
+[[headers]]
+  for = "/studio/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"

@@ -19,6 +19,7 @@
     { kind: 'main', src: 'index.html', title: 'WOW UNI', pages: UNI_PAGES }
   ];
   var KEY = 'wow-studio-page';
+  var HOST = window.wowStudioHost || null;              /* set by the live Studio page (studio/index.html); absent inside Claude */
 
   /* ---------- styles ---------- */
   var css = doc.createElement('style');
@@ -138,7 +139,7 @@
     [].forEach.call(this.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
     stage.classList.toggle('mob', b.getAttribute('data-dev') === 'm');
   });
-  box.querySelector('[data-view]').addEventListener('click', function () { root.classList.remove('wst-on'); root.classList.add('wst-view'); window.scrollTo(0, 0); });
+  box.querySelector('[data-view]').addEventListener('click', function () { if (HOST) { window.open('/', '_blank', 'noopener'); return; } root.classList.remove('wst-on'); root.classList.add('wst-view'); window.scrollTo(0, 0); });
   back.addEventListener('click', function () { root.classList.remove('wst-view'); root.classList.add('wst-on'); });
 
   /* ---------- publishing ---------- */
@@ -158,6 +159,7 @@
   }
   function uploadAll(files) {
     var paths = Object.keys(files); if (!paths.length) return Promise.resolve({});
+    if (HOST && HOST.uploadAll) return HOST.uploadAll(files);
     return ns('assets').then(function (a) {
       if (!a) throw new Error('Photo uploads are not available here — remove the new photo or try again later.');
       var map = {};
@@ -172,18 +174,20 @@
     var mainP = mw ? mw.payload : cur;
     var uniP = MAIN ? (uw ? uw.payload : (cur.uni || null)) : null;
     var files = {};
-    [mw, uw].forEach(function (w) { if (w && w.pending) Object.keys(w.pending).forEach(function (k) { files[k] = w.pending[k]; }); });
+    /* on the live site a WOW UNI photo is a real file beside the WOW UNI page */
+    [mw, uw].forEach(function (w) { if (w && w.pending) Object.keys(w.pending).forEach(function (k) { files[(HOST && w === uw ? 'wowuni/' : '') + k] = w.pending[k]; }); });
     return uploadAll(files).then(function (map) {
       var full = swap(mainP, map); delete full.uni;
       if (uniP) full.uni = swap(uniP, map);
       full.updated = new Date().toISOString();
-      return Promise.all([ns('artifact'), fetch('template.html', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('template'); return r.text(); })])
+      return Promise.all([HOST ? Promise.resolve(HOST) : ns('artifact'), fetch('template.html', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('template'); return r.text(); })])
         .then(function (r) {
           var art = r[0], tpl = r[1], MARK = '__WOW_' + 'CONTENT__';
           if (!art) throw new Error('Publishing is not available in this view.');
           if (tpl.indexOf(MARK) < 0) throw new Error('The page template could not be loaded. Reload and try again.');
           var json = JSON.stringify(full).replace(/</g, '\\u003c');
-          return art.publish(tpl.replace(MARK, function () { return json; }));
+          var page = tpl.replace(MARK, function () { return json; });
+          return HOST ? HOST.publishHtml(page, full) : art.publish(page);
         });
     }).catch(function (e) {
       var c = e && e.code;
