@@ -14,8 +14,6 @@ html[lang=ar] body{font-family:'IBM Plex Sans Arabic','Archivo',system-ui,sans-s
 a{color:#FFC20D;text-underline-offset:3px}
 a:hover{color:#FFD45C}
 :focus-visible{outline:3px solid #FFC20D;outline-offset:3px;border-radius:4px}
-.skip{position:absolute;inset-inline-start:12px;top:-60px;background:#FFC20D;color:#2B2E33;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;z-index:9}
-.skip:focus{top:12px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1100px;margin:0 auto;padding:22px clamp(20px,5vw,56px)}
 .logo{font-weight:900;font-stretch:125%;font-size:30px;letter-spacing:-.05em;color:#F4F5F7;text-decoration:none;display:inline-flex;align-items:baseline;direction:ltr}
 .logo i{width:.2em;height:.2em;border-radius:50%;background:#FFC20D;margin-left:.1em;display:inline-block}
@@ -57,11 +55,10 @@ footer{border-top:1px solid rgba(217,220,225,.25)}
 .ft a{color:#F4F5F7}
 .ft a[aria-current=page]{color:#FFC20D;text-decoration:none;font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media print{body{background:#fff;color:#000}h1,h2,b,.logo{color:#000}a{color:#000}.top .tools,.req,.skip,footer nav{display:none}}
+@media print{body{background:#fff;color:#000}h1,h2,b,.logo{color:#000}a{color:#000}.top .tools,.req,footer nav{display:none}}
 </style>
 </head>
 <body>
-<a class="skip" href="#main" data-en="Skip to content" data-ar="تخطَّ إلى المحتوى">Skip to content</a>
 <header class="top">
   <a class="logo" href="../" aria-label="WOW, theWOWsociety home">WOW<i aria-hidden="true"></i></a>
   <div class="tools"><a href="../" data-en="Back to the website" data-ar="العودة إلى الموقع">Back to the website</a><button type="button" id="lang" lang="ar">عربي</button></div>
@@ -90,8 +87,6 @@ footer{border-top:1px solid rgba(217,220,225,.25)}
 <p>The site may link to social networks, app stores and partner websites. We do not control them and are not responsible for their content or how they handle your data.</p>
 <h2>Accuracy and liability</h2>
 <p>We work to keep the site accurate and available, but it is provided “as is”. We do not promise that it will be free of errors or interruptions. To the extent the law allows, theWOWsociety is not liable for loss arising from your use of the site or reliance on its content. Nothing in these terms limits rights that the law does not allow to be limited.</p>
-<h2>Accessibility</h2>
-<p>We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA. If something on the site is hard to use, tell us through the <a href="privacy.html#request">request form</a> and we will fix it or offer another way to get the information.</p>
 <h2>Privacy</h2>
 <p>Our <a href="privacy.html">Privacy Policy</a> and <a href="cookies.html">Cookie Policy</a> explain how we handle personal data.</p>
 <h2>Changes</h2>
@@ -122,8 +117,6 @@ footer{border-top:1px solid rgba(217,220,225,.25)}
 <p>قد يتضمّن الموقع روابط إلى شبكات اجتماعية ومتاجر تطبيقات ومواقع شركاء. لا نتحكّم فيها ولسنا مسؤولين عن محتواها أو عن طريقة تعاملها مع بياناتك.</p>
 <h2>الدقّة والمسؤولية</h2>
 <p>نعمل على إبقاء الموقع دقيقًا ومتاحًا، لكنه يُقدَّم «كما هو». ولا نضمن خلوّه من الأخطاء أو الانقطاع. وفي الحدود التي يجيزها القانون، لا تتحمّل theWOWsociety مسؤولية أي خسارة تنشأ عن استخدامك الموقع أو اعتمادك على محتواه. ولا يحدّ شيء في هذه الشروط من حقوق لا يجيز القانون الحدّ منها.</p>
-<h2>إمكانية الوصول</h2>
-<p>نسعى إلى استيفاء إرشادات الوصول إلى محتوى الويب (WCAG) 2.2 بالمستوى AA. إذا صعب عليك استخدام أي جزء من الموقع، فأخبرنا عبر <a href="privacy.html#request">نموذج الطلبات</a> وسنصلحه أو نوفّر لك المعلومات بطريقة أخرى.</p>
 <h2>الخصوصية</h2>
 <p>توضّح <a href="privacy.html">سياسة الخصوصية</a> و<a href="cookies.html">سياسة ملفات تعريف الارتباط</a> طريقة تعاملنا مع البيانات الشخصية.</p>
 <h2>التغييرات</h2>

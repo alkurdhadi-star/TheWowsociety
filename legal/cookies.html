@@ -14,8 +14,6 @@ html[lang=ar] body{font-family:'IBM Plex Sans Arabic','Archivo',system-ui,sans-s
 a{color:#FFC20D;text-underline-offset:3px}
 a:hover{color:#FFD45C}
 :focus-visible{outline:3px solid #FFC20D;outline-offset:3px;border-radius:4px}
-.skip{position:absolute;inset-inline-start:12px;top:-60px;background:#FFC20D;color:#2B2E33;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;z-index:9}
-.skip:focus{top:12px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1100px;margin:0 auto;padding:22px clamp(20px,5vw,56px)}
 .logo{font-weight:900;font-stretch:125%;font-size:30px;letter-spacing:-.05em;color:#F4F5F7;text-decoration:none;display:inline-flex;align-items:baseline;direction:ltr}
 .logo i{width:.2em;height:.2em;border-radius:50%;background:#FFC20D;margin-left:.1em;display:inline-block}
@@ -57,11 +55,10 @@ footer{border-top:1px solid rgba(217,220,225,.25)}
 .ft a{color:#F4F5F7}
 .ft a[aria-current=page]{color:#FFC20D;text-decoration:none;font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media print{body{background:#fff;color:#000}h1,h2,b,.logo{color:#000}a{color:#000}.top .tools,.req,.skip,footer nav{display:none}}
+@media print{body{background:#fff;color:#000}h1,h2,b,.logo{color:#000}a{color:#000}.top .tools,.req,footer nav{display:none}}
 </style>
 </head>
 <body>
-<a class="skip" href="#main" data-en="Skip to content" data-ar="تخطَّ إلى المحتوى">Skip to content</a>
 <header class="top">
   <a class="logo" href="../" aria-label="WOW, theWOWsociety home">WOW<i aria-hidden="true"></i></a>
   <div class="tools"><a href="../" data-en="Back to the website" data-ar="العودة إلى الموقع">Back to the website</a><button type="button" id="lang" lang="ar">عربي</button></div>
