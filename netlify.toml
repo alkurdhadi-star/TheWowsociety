@@ -1,0 +1,14 @@
+# theWOWsociety: plain static site, no build step.
+[build]
+  publish = "."
+
+# thewowsociety.com/uni opens WOW UNI inside the main site, with the content edited in Studio.
+[[redirects]]
+  from = "/uni"
+  to = "/#uni"
+  status = 302
+
+[[redirects]]
+  from = "/uni/"
+  to = "/#uni"
+  status = 302
