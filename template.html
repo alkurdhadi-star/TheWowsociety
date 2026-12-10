@@ -3949,5 +3949,141 @@ html[data-off-partners][data-platform="studio"] a[href="#become-a-partner"],html
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
+
+<style id="wow-flow-css">
+form.wf-on{display:block!important}
+.wf{position:relative;background:#2B2E33;color:#F4F5F7;border-radius:28px;padding:26px clamp(20px,4vw,32px) 30px;overflow:hidden}
+.wf-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.wf-k{margin:0;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.16em;color:#C3C7CD;text-transform:uppercase}
+html[lang=ar] .wf-k{letter-spacing:0;font-family:'IBM Plex Sans Arabic','Archivo',sans-serif;font-size:14px}
+.wf-dots{display:flex;gap:8px;direction:ltr}
+.wf-dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid #C3C7CD;transition:background .3s,border-color .3s,transform .3s}
+.wf-dots i.on{background:#FFC20D;border-color:#FFC20D;transform:scale(1.15)}
+.wf-dots i.done{background:#F4F5F7;border-color:#F4F5F7}
+.wf-step[hidden]{display:none}
+.wf-step{animation:wfIn .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes wfIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+[dir=rtl] .wf-step{animation-name:wfInR}
+@keyframes wfInR{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+.wf-q{margin:0;font-family:'Archivo',sans-serif;font-weight:700;font-stretch:100%;font-size:clamp(28px,5vw,40px);line-height:1.05;letter-spacing:-.035em;color:#F4F5F7}
+html[lang=ar] .wf-q{font-family:'Archivo','Alexandria',sans-serif;letter-spacing:0;line-height:1.3}
+.wf-sub{margin:10px 0 0;font-size:15px;line-height:1.5;color:#C3C7CD}
+.wf-opts{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.wf-opt{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:64px;padding:12px 22px;border-radius:18px;border:1.5px solid rgba(217,220,225,.55);background:transparent;color:#F4F5F7;font:inherit;text-align:start;cursor:pointer;transition:background .25s,color .25s,border-color .25s,transform .2s}
+.wf-opt:hover{border-color:#F4F5F7;transform:translateY(-1px)}
+.wf-opt b{display:block;font-family:'Archivo',sans-serif;font-size:19px;font-weight:700;letter-spacing:-.02em}
+.wf-opt small{display:block;margin-top:2px;font-size:13px;color:#C3C7CD;transition:color .25s}
+.wf-opt .wf-tick{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(217,220,225,.55);display:grid;place-items:center;transition:background .25s,border-color .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.wf-opt .wf-tick svg{opacity:0;transition:opacity .2s}
+.wf-opt.sel{background:#F4F5F7;color:#2B2E33;border-color:#F4F5F7}
+.wf-opt.sel small{color:#4A4E55}
+.wf-opt.sel .wf-tick{background:#FFC20D;border-color:#FFC20D;transform:scale(1.15)}
+.wf-opt.sel .wf-tick svg{opacity:1}
+.wf-opts.picked .wf-opt:not(.sel){opacity:.4}
+.wf-chip{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;padding:8px 14px 8px 10px;border-radius:999px;border:1.5px solid rgba(217,220,225,.55);background:transparent;color:#F4F5F7;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+html[lang=ar] .wf-chip{letter-spacing:0;font-family:'IBM Plex Sans Arabic','Archivo',sans-serif;font-size:14px}
+.wf-chip:hover{border-color:#F4F5F7}
+.wf-chip i{width:18px;height:18px;border-radius:50%;background:#FFC20D;display:grid;place-items:center;flex:none}
+.wf-chip u{text-decoration:underline;text-underline-offset:3px;color:#C3C7CD;margin-inline-start:6px}
+.wf-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.wf-fields input{grid-column:auto!important;width:100%;box-sizing:border-box;background:#F4F5F7!important;color:#2B2E33!important;border-color:transparent!important}
+.wf-fields input:focus{box-shadow:0 0 0 3px #FFC20D}
+.wf-fields #wow-email{grid-column:1/-1!important}
+.wf .wow-consent{margin-top:16px;color:#D9DCE1}
+.wf .wow-consent span{color:#D9DCE1!important}
+.wf .wow-pn{color:#C3C7CD}
+.wf #wow-formerr{margin-top:12px!important;color:#FFB4A6!important}
+.wf #wow-send{margin-top:18px}
+.wf-hide{display:none!important}
+@media (max-width:520px){.wf-fields{grid-template-columns:1fr}.wf-fields #wow-email{grid-column:auto!important}}
+@media (prefers-reduced-motion:reduce){.wf-step{animation:none}.wf-opt,.wf-opt .wf-tick,.wf-dots i{transition:none}}
+</style>
+
+<script id="wow-flow-js">
+/* interest form as one question at a time: step 1 what they want, step 2 who we email */
+(function () {
+  'use strict';
+  var d = document, root = d.documentElement, form = d.querySelector('form[data-join]');
+  if (!form || form.querySelector('.wf')) return;
+  var UNI = form.getAttribute('name') === 'uni-waitlist';
+  function ar() { return root.getAttribute('lang') === 'ar'; }
+  var TICK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2B2E33" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var T = UNI ? {
+    k1: ['Step 1 / What you want', 'الخطوة 1 / ما تريده'], q1: ['What matters most to you?', 'ما الأهم بالنسبة لك؟'],
+    k2: ['Step 2 / Your email', 'الخطوة 2 / بريدك الإلكتروني'], q2: ['Who do we email it to?', 'إلى من نرسلها بالبريد الإلكتروني؟'],
+    sub: ['We’ll email you the WOW UNI app the moment it opens.', 'سنرسل لك تطبيق WOW UNI بالبريد الإلكتروني فور افتتاحه.'], change: ['Change', 'تغيير']
+  } : {
+    k1: ['Step 1 / Your community', 'الخطوة 1 / مجتمعك'], q1: ['Which community is yours?', 'أيّ مجتمع هو مجتمعك؟'],
+    k2: ['Step 2 / Your email', 'الخطوة 2 / بريدك الإلكتروني'], q2: ['Who do we email it to?', 'إلى من نرسلها بالبريد الإلكتروني؟'],
+    sub: ['We’ll email you your community’s app the moment it opens.', 'سنرسل لك تطبيق مجتمعك بالبريد الإلكتروني فور افتتاحه.'], change: ['Change', 'تغيير']
+  };
+  var OPTS = UNI ? [
+    { v: 'Mishaps cover', n: ['Mishaps cover', 'تغطية الحوادث العارضة'], s: ['Cover for student life’s mishaps, at group rates', 'تغطية لمفاجآت الحياة الجامعية بأسعار جماعية'] },
+    { v: 'Community', n: ['Community', 'المجتمع'], s: ['Your city’s private board, with fellow students', 'لوحة مدينتك الخاصة مع زملائك الطلاب'] },
+    { v: 'Privileges', n: ['Privileges', 'الامتيازات'], s: ['Curated privileges from hand-picked partners', 'امتيازات مختارة من شركاء منتقين'] }
+  ] : [
+    { v: 'WOW UNI', n: ['WOW UNI', 'WOW UNI'], s: ['For students. Opens first', 'للطلاب. يُفتتح أولًا'] },
+    { v: 'WOW Active', n: ['WOW Active', 'WOW Active'], s: ['For people who train and play. Activating soon', 'لمن يتدرّب ويلعب. قريبًا'] },
+    { v: 'WOW Founder', n: ['WOW Founders', 'WOW Founders'], s: ['For people who build. Activating soon', 'لمن يبني. قريبًا'] }
+  ];
+  function tx(pair) { return pair[ar() ? 1 : 0]; }
+  function el(tag, cls, html) { var e = d.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  var target = UNI ? form.elements.interest : form.elements.chapter;
+  var first = d.getElementById('wow-first'), last = d.getElementById('wow-last'), email = d.getElementById('wow-email');
+  var consent = form.querySelector('.wow-consent'), err = d.getElementById('wow-formerr'), send = d.getElementById('wow-send');
+  if (!first || !last || !email || !send) return;
+
+  var wf = el('div', 'wf'), bar = el('div', 'wf-bar'), k = el('p', 'wf-k'), dots = el('div', 'wf-dots', '<i></i><i></i><i></i>');
+  dots.setAttribute('aria-hidden', 'true'); bar.appendChild(k); bar.appendChild(dots); wf.appendChild(bar);
+  var s1 = el('div', 'wf-step'), q1 = el('h3', 'wf-q'), opts = el('div', 'wf-opts');
+  s1.appendChild(q1); s1.appendChild(opts);
+  var s2 = el('div', 'wf-step'); s2.hidden = true;
+  var chip = el('button', 'wf-chip'); chip.type = 'button';
+  var q2 = el('h3', 'wf-q'), sub = el('p', 'wf-sub'), fields = el('div', 'wf-fields');
+  s2.appendChild(chip); s2.appendChild(q2); s2.appendChild(sub); s2.appendChild(fields);
+  wf.appendChild(s1); wf.appendChild(s2);
+
+  var old = form.querySelector('.wow-fields'), stash = el('div', 'wf-hide');
+  form.insertBefore(wf, old || form.firstChild);
+  [first, last, email].forEach(function (i) { var lab = form.querySelector('label[for="' + i.id + '"]'); if (lab) fields.appendChild(lab); fields.appendChild(i); });
+  if (consent) s2.appendChild(consent);
+  var note = form.querySelector('.wow-pn'); if (note) s2.appendChild(note);
+  if (err) s2.appendChild(err);
+  s2.appendChild(send);
+  if (old) { stash.appendChild(old); form.appendChild(stash); }
+  form.classList.add('wf-on');
+
+  var picked = null, step = 1, timer = null;
+  function paint() {
+    k.textContent = tx(step === 1 ? T.k1 : T.k2);
+    q1.textContent = tx(T.q1); q2.textContent = tx(T.q2); sub.textContent = tx(T.sub);
+    var ds = dots.children; ds[0].className = step === 1 ? 'on' : 'done'; ds[1].className = step === 2 ? 'on' : ''; ds[2].className = '';
+    Array.prototype.forEach.call(opts.children, function (b, i) {
+      var o = OPTS[i]; b.querySelector('b').textContent = tx(o.n); b.querySelector('small').textContent = tx(o.s);
+      var on = picked === i; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    opts.classList.toggle('picked', picked != null);
+    if (picked != null) chip.innerHTML = '<i>' + TICK + '</i><span></span><u></u>', chip.querySelector('span').textContent = tx(OPTS[picked].n), chip.querySelector('u').textContent = tx(T.change);
+  }
+  function go(n, focus) {
+    step = n; s1.hidden = n !== 1; s2.hidden = n !== 2; paint();
+    if (focus) { try { (n === 2 ? first : opts.children[picked || 0]).focus({ preventScroll: true }); } catch (e) {} }
+  }
+  OPTS.forEach(function (o, i) {
+    var b = el('button', 'wf-opt', '<span><b></b><small></small></span><span class="wf-tick">' + TICK + '</span>'); b.type = 'button';
+    b.addEventListener('click', function () {
+      picked = i; if (target) target.value = o.v; paint();
+      clearTimeout(timer); timer = setTimeout(function () { go(2, true); }, 420);
+    });
+    opts.appendChild(b);
+  });
+  chip.addEventListener('click', function () { clearTimeout(timer); go(1, true); });
+  d.addEventListener('wow:applied', function () {
+    var n = form.querySelector('.wow-pn'); if (n && n.parentNode !== s2 && consent) s2.insertBefore(n, consent.nextSibling);
+    paint();
+  });
+  paint();
+})();
+</script>
 </body>
 </html>
