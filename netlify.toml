@@ -18,6 +18,12 @@
   force = true
 
 [[redirects]]
+  from = "/uni/"
+  to = "/wowuni/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/uni/*"
   to = "/wowuni/:splat"
   status = 200
