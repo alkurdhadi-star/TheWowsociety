@@ -6,16 +6,83 @@
 [functions]
   directory = "netlify/functions"
 
-# thewowsociety.com/uni opens WOW UNI inside the main site, with the content edited in Studio.
+# ---------- PRE-LAUNCH LOCK ----------
+# Only the WOW UNI interest form is public. Everything else shows "Coming soon".
+# To open the full site again, delete everything between the two LOCK lines.
+
+# Short links to the form
 [[redirects]]
   from = "/uni"
-  to = "/#uni"
+  to = "/interest/"
   status = 302
 
 [[redirects]]
   from = "/uni/"
-  to = "/#uni"
+  to = "/interest/"
   status = 302
+
+[[redirects]]
+  from = "/interest"
+  to = "/interest/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/interest/"
+  to = "/interest/index.html"
+  status = 200
+  force = true
+
+# Private preview of the full site for the team (and the live Studio)
+[[redirects]]
+  from = "/wow-preview-7319"
+  to = "/index.html"
+  status = 200
+  force = true
+
+# Files the preview and the Studio need
+[[redirects]]
+  from = "/studio/*"
+  to = "/studio/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/fonts/*"
+  to = "/fonts/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/img/*"
+  to = "/img/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/wowuni/*"
+  to = "/wowuni/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/legal/*"
+  to = "/legal/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/studio.js"
+  to = "/studio.js"
+  status = 200
+
+[[redirects]]
+  from = "/template.html"
+  to = "/template.html"
+  status = 200
+
+# Everything else, including the home page
+[[redirects]]
+  from = "/*"
+  to = "/coming-soon.html"
+  status = 200
+  force = true
+# ---------- END PRE-LAUNCH LOCK ----------
 
 # The Studio is private: keep it out of search engines and never cache it.
 [[headers]]
