@@ -7,19 +7,6 @@
   directory = "netlify/functions"
 
 # thewowsociety.com/uni opens WOW UNI inside the main site, with the content edited in Studio.
-# Short link to the WOW UNI interest form (Google Apps Script web app)
-[[redirects]]
-  from = "/interest"
-  to = "https://script.google.com/macros/s/AKfycbz0tRgMQcWHlHjBZKeteZnG2xR8OMWqYqfzyUTXSEg3R4oueDC9hwxMuqWVTlpivaIl/exec"
-  status = 302
-  force = true
-
-[[redirects]]
-  from = "/interest/"
-  to = "https://script.google.com/macros/s/AKfycbz0tRgMQcWHlHjBZKeteZnG2xR8OMWqYqfzyUTXSEg3R4oueDC9hwxMuqWVTlpivaIl/exec"
-  status = 302
-  force = true
-
 [[redirects]]
   from = "/uni"
   to = "/#uni"
