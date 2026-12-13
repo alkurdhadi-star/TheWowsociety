@@ -7,19 +7,21 @@
   directory = "netlify/functions"
 
 # ---------- PRE-LAUNCH LOCK ----------
-# Only the WOW UNI interest form is public. Everything else shows "Coming soon".
+# Only the WOW UNI page (/uni) and its interest form (/interest) are public. Everything else shows "Coming soon".
 # To open the full site again, delete everything between the two LOCK lines.
 
-# Short links to the form
+# thewowsociety.com/uni is the full WOW UNI page (its Register your interest buttons open /interest)
 [[redirects]]
   from = "/uni"
-  to = "/interest/"
-  status = 302
+  to = "/uni/"
+  status = 301
+  force = true
 
 [[redirects]]
-  from = "/uni/"
-  to = "/interest/"
-  status = 302
+  from = "/uni/*"
+  to = "/wowuni/:splat"
+  status = 200
+  force = true
 
 [[redirects]]
   from = "/interest"
